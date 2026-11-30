@@ -8,13 +8,16 @@ This document contains a reverse-chronological list of changes to wamp-xbr.
     For detailed release information including artifacts,
     see :doc:`releases`.
 
-Unreleased
-----------
+26.11.1 (2026-11-30)
+--------------------
 
 **Build & CI/CD**
 
 * ``just check-typing`` passes again with ty 0.0.98 and later: ty 0.0.97 renamed the rule ``unresolved-import`` to ``import-not-found``, and since 0.0.98 the old name in the ``--ignore`` list is reported as ``renamed-rule``, which failed the check (`#217 <https://github.com/crossbario/wamp-xbr/issues/217>`_)
 * Compile the contracts on Node 24 (npm 11) instead of Node 20, which reached its end of life in April 2026, and declare ``"engines": {"node": ">= 24.0.0"}`` in ``package.json``. ``just install-node-tools`` now runs ``npm ci`` when ``package-lock.json`` exists, so it installs exactly the locked tree and fails when ``package.json`` and the lockfile disagree, instead of rewriting the lockfile; ``package-lock.json`` is regenerated to match ``package.json`` (``25.12.2``). Node 24 rather than 22, because npm 10 refuses the lockfile in ``npm ci`` with ``EBADPLATFORM``: ganache (via truffle) leaves a darwin-only ``fsevents`` entry from its bundled shrinkwrap in it (`#220 <https://github.com/crossbario/wamp-xbr/issues/220>`_)
+* Type-checking: fixed the 83 ``missing-union-attribute`` and 2 ``lost-keyword-for-regular-parameter`` sites in ``src/xbr/`` and now enforce both ``ty`` rules in ``just check-typing`` instead of ignoring them (`#224 <https://github.com/crossbario/wamp-xbr/issues/224>`_)
+* ``just check-typing`` tracks ``ty``'s renamed diagnostic rule names so the typing gate keeps passing as the checker evolves, and reports a renamed rule as an error after the diagnostics it affects, so a silently-reactivated rule cannot pass unnoticed: ty 0.0.100's renames, plus — surfaced when the coordinated-release CI floated to ty 0.0.111 — ``call-non-callable`` → ``not-callable``, ``invalid-return-type`` → ``invalid-explicit-return`` and ``empty-body`` → ``invalid-implicit-return-in-function-with-stub-body``; ty 0.0.111's new ``missing-module-member`` (on dynamically-provided imports such as ``txaio.make_logger`` / ``txaio.time_ns`` and the conditional ``web3.middleware.geth_poa_middleware``) and ``invalid-generator-return-type`` (``inlineCallbacks`` generators annotated ``-> Deferred``) diagnostics are ignored alongside the existing import/attribute and return-type rules (`#223 <https://github.com/crossbario/wamp-xbr/issues/223>`_)
+* Apply the fleet's shared ``gh-actions`` aspect rollout (``20261111-gh-actions``) (`#231 <https://github.com/crossbario/wamp-xbr/issues/231>`_)
 
 26.10.1 (2026-10-19)
 --------------------

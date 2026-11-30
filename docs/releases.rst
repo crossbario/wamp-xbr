@@ -5,6 +5,28 @@ This page provides links to release artifacts for each version of wamp-xbr.
 
 For detailed changelog entries, see :doc:`changelog`.
 
+26.11.1
+-------
+
+**Release Date:** 2026-11-30
+
+**Release Type:** Stable release
+
+Release Artifacts
+^^^^^^^^^^^^^^^^^
+
+* Wheel: ``xbr-26.11.1-py3-none-any.whl``
+* Source: ``xbr-26.11.1.tar.gz``
+
+Release Links
+^^^^^^^^^^^^^
+
+* `GitHub Release <https://github.com/crossbario/wamp-xbr/releases/tag/v26_11_1>`__
+* `PyPI Package <https://pypi.org/project/xbr/26.11.1/>`__
+* `Documentation <https://xbr.readthedocs.io/en/v26.11.1/>`__
+
+**Detailed Changes:** See :doc:`changelog` (26.11.1 section)
+
 26.10.1
 -------
 

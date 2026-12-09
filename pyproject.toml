@@ -126,9 +126,12 @@ dev = [
     "pytest>=7.0.0",
     "pytest-runner>=2.11.1",
     "coverage>=5.0.0",
-    # The full test suite exercises the numpy.datetime64 timestamp ORM/config, so
+    # The full test suite exercises the numpy.datetime64 config/CLI tooling, so
     # dev needs NumPy even though it is an optional runtime dependency (#238).
-    "numpy>=1.24.1",
+    # CPython-only marker: NumPy has no PyPy 3.12 wheel, so on PyPy the dev extra
+    # installs NumPy-free and the NumPy-requiring tests skip themselves (that is
+    # how the pypy312 CI leg stays green while still exercising everything else).
+    "numpy>=1.24.1; platform_python_implementation == 'CPython'",
 
     # Code quality
     "ruff>=0.1.0",

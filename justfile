@@ -31,15 +31,13 @@ VENV_DIR := './.venvs'
 
 # Define supported Python environments
 #
-# PyPy 3.12 (pypy312) is the goal of the NumPy-optional work (#238) and is
-# VERIFIED to work: with NumPy no longer a hard dependency, xbr installs and
-# imports NumPy-free on PyPy 3.12, and the rest of the XBR dependency stack
-# (web3, eth-account, bitarray, ckzg, ...) source-builds on PyPy. It is kept out
-# of the default `ENVS` only because `install-dev`'s `dev` extra pulls NumPy (for
-# the full datetime64 suite), which has no PyPy wheel; the `_get-spec` mapping
-# below retains `pypy312` for a NumPy-free `just test pypy312`. Part of the
-# fleet-wide Python 3.12 + CPython 3.15 move (fleet#37).
-ENVS := 'cpy315 cpy314 cpy313 cpy312'
+# PyPy 3.12 (pypy312) is supported as of the NumPy-optional work (#238): NumPy is
+# no longer a hard dependency, so xbr installs and imports NumPy-free on PyPy 3.12
+# (the rest of the XBR dependency stack -- web3, eth-account, bitarray, ckzg, ... --
+# source-builds on PyPy). The `dev` extra marks NumPy CPython-only, so `install-dev
+# pypy312` is NumPy-free and the NumPy-requiring tests skip themselves there.
+# Part of the fleet-wide Python 3.12 + CPython 3.15 move (fleet#37).
+ENVS := 'cpy315 cpy314 cpy313 cpy312 pypy312'
 
 # Default recipe: show project header and list all recipes
 default:

@@ -94,16 +94,11 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-24.04]
-        # CPython only here: this leg uses `just install-dev`, whose `dev` extra
-        # pulls NumPy (the full suite exercises the datetime64 config/CLI tooling),
-        # and NumPy has no PyPy 3.12 wheel. The NumPy-optional work (#238) *does*
-        # make xbr install and import NumPy-free on PyPy 3.12 -- verified: the whole
-        # XBR dependency stack (web3, eth-account, bitarray, ckzg, ...) source-builds
-        # on PyPy, and `import xbr` + the core API (secmod/schema/eip712) work with
-        # NumPy absent. That guarantee is covered by test_xbr_issue_238 (which hides
-        # NumPy) and `just test pypy312`; a dedicated NumPy-free pypy312 CI leg is a
-        # follow-up. See the justfile ENVS note and fleet#37.
-        env: ['cpy312', 'cpy313', 'cpy314', 'cpy315']
+        # pypy312 replaces pypy311 (NumPy is optional as of #238, so xbr installs
+        # and imports NumPy-free on PyPy 3.12; the rest of the XBR dependency stack
+        # source-builds on PyPy). The `dev` extra marks NumPy CPython-only, so the
+        # pypy312 leg installs NumPy-free and the NumPy-requiring tests skip there.
+        env: ['cpy312', 'cpy313', 'cpy314', 'cpy315', 'pypy312']
 
     continue-on-error: false
 

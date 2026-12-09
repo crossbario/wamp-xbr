@@ -52,7 +52,6 @@ import txaio
 txaio.use_twisted()
 
 import click
-import numpy as np
 import web3
 from autobahn.twisted.util import sleep
 from autobahn.twisted.wamp import ApplicationRunner
@@ -66,6 +65,10 @@ from twisted.internet.task import react
 from xbr import account_from_ethkey, account_from_seedphrase, generate_seedphrase, unpack_uint256
 from xbr._cli import Client
 from xbr._config import Profile, UserConfig
+
+# NumPy is optional (only used for numpy.datetime64 timestamps below); ``np``
+# raises NumpyRequiredForThisFeature if used without NumPy. See crossbario/wamp-xbr#238.
+from xbr._numpy import np
 
 LOGO_RESOURCE = str(resources.files("autobahn.asset") / "xbr_gray.svg")
 print(LOGO_RESOURCE, os.path.isfile(LOGO_RESOURCE))

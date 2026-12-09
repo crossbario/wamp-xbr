@@ -53,7 +53,6 @@ from pprint import pformat
 import cbor2
 import eth_keys
 import multihash
-import numpy as np
 import txaio
 import web3
 
@@ -72,6 +71,10 @@ from xbr._abi import (
     XBR_DEBUG_TOKEN_ADDR,
     XBR_DEBUG_TOKEN_ADDR_SRC,
 )
+
+# NumPy is optional (only used for numpy.datetime64 timestamps below); ``np``
+# raises NumpyRequiredForThisFeature if used without NumPy. See crossbario/wamp-xbr#238.
+from xbr._numpy import np
 
 txaio.use_twisted()
 

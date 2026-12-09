@@ -54,8 +54,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
-      - name: Set up Python 3.11
-        run: uv python install 3.11
+      - name: Set up Python 3.12
+        run: uv python install 3.12
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
@@ -73,11 +73,11 @@ jobs:
 
       - name: Create venv and install dev dependencies
         run: |
-          just create cpy311
-          just install-dev cpy311
+          just create cpy312
+          just install-dev cpy312
 
       - name: Run code quality checks
-        run: just check cpy311
+        run: just check cpy312
 
   test:
     name: Test Suite
@@ -94,7 +94,11 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-24.04]
-        env: ['cpy311', 'cpy312', 'cpy313', 'cpy314', 'pypy311']
+        # pypy312 replaces pypy311 (NumPy is optional as of #238, so xbr installs
+        # and imports NumPy-free on PyPy 3.12; the rest of the XBR dependency stack
+        # source-builds on PyPy). The `dev` extra marks NumPy CPython-only, so the
+        # pypy312 leg installs NumPy-free and the NumPy-requiring tests skip there.
+        env: ['cpy312', 'cpy313', 'cpy314', 'cpy315', 'pypy312']
 
     continue-on-error: false
 
@@ -145,8 +149,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
-      - name: Set up Python 3.11
-        run: uv python install 3.11
+      - name: Set up Python 3.12
+        run: uv python install 3.12
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
@@ -161,12 +165,12 @@ jobs:
 
       - name: Create venv and install dependencies
         run: |
-          just create cpy311
-          just install-dev cpy311
-          just install-docs cpy311
+          just create cpy312
+          just install-dev cpy312
+          just install-docs cpy312
 
       - name: Build documentation
-        run: just docs cpy311
+        run: just docs cpy312
 
   # Build distribution packages (sdist + wheel)
   # Artifacts are uploaded with checksums for chain-of-custody verification
@@ -190,8 +194,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
-      - name: Set up Python 3.11
-        run: uv python install 3.11
+      - name: Set up Python 3.12
+        run: uv python install 3.12
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
@@ -203,14 +207,14 @@ jobs:
 
       - name: Create venv and install build tools
         run: |
-          just create cpy311
-          just install-build-tools cpy311
+          just create cpy312
+          just install-build-tools cpy312
 
       - name: Build distribution packages
-        run: just dist cpy311
+        run: just dist cpy312
 
       - name: Verify packages with twine
-        run: just verify-wheels cpy311
+        run: just verify-wheels cpy312
 
       - name: Verify wheel contents (ABI, contracts, templates)
         run: just verify-wheel-contents
@@ -248,8 +252,8 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
 
-      - name: Set up Python 3.11
-        run: uv python install 3.11
+      - name: Set up Python 3.12
+        run: uv python install 3.12
 
       - name: Install just
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "xbr"
-version = "26.11.1"
+version = "26.12.1.dev1"
 description = "XBR smart contracts and ABIs"
 readme = "README.md"
 license = "MIT"
@@ -19,23 +19,26 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Topic :: Software Development :: Libraries",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     # WAMP client library - core dependency for XBR protocol
     "autobahn>=26.6.2",
     # Async compatibility layer (Twisted/asyncio)
     "txaio>=25.12.2",
-    # Object-relational database layer (flatbuffers reflection for schema handling)
-    "zlmdb>=26.6.1",
+    # Object-relational database layer (flatbuffers reflection for schema handling).
+    # >=26.12.1: zlmdb made NumPy optional (crossbario/zlmdb#224), so importing
+    # zlmdb (hence xbr._schema) no longer forces NumPy -- required for xbr to
+    # import NumPy-free on PyPy 3.12 (#238).
+    "zlmdb>=26.12.1",
     # bitarray is required by eth-account, but on pypy
     # see discussion/links on https://github.com/crossbario/autobahn-python/pull/1617
     # bitarray 3.12.0 fails to import on PyPy (Py_ISSPACE), fixed in 3.12.1,
@@ -71,11 +74,25 @@ dependencies = [
     "argon2-cffi>=21.3.0",
     # Human-readable time/size formatting
     "humanize>=4.0.0",
-    # Numerical operations (used in some XBR calculations)
-    "numpy>=1.21.0",
+    # NOTE: NumPy is an OPTIONAL dependency (see the [project.optional-dependencies]
+    # `numpy` extra). It is only used for numpy.datetime64 timestamp handling in the
+    # config/CLI/GUI tooling (xbr._config / xbr._cli / xbr._gui); the core API
+    # (xbr._secmod / xbr._schema / xbr._eip712_*) is NumPy-free. NumPy has no PyPy
+    # 3.12 wheel (numpy/numpy#33613), so keeping it out of the hard deps lets xbr
+    # install and import on PyPy 3.12. Install with `pip install xbr[numpy]`. See #238.
 ]
 
 [project.optional-dependencies]
+# NumPy: optional, enables numpy.datetime64 timestamp handling in the xbr config,
+# CLI and GUI tooling (xbr._config / xbr._cli / xbr._gui). The core xbr API
+# (security module, FlatBuffers schema reflection, EIP712 certificates) works
+# without it. NumPy has no PyPy 3.12 wheel (numpy/numpy#33613), so it is optional
+# to keep xbr installable/importable on PyPy. Install with `pip install xbr[numpy]`.
+# See crossbario/wamp-xbr#238.
+numpy = [
+    "numpy>=1.24.1",
+]
+
 # UI based tools, e.g. xbrnetwork-ui (autobahn.xbr._gui:_main)
 ui = [
     # the following is needed for the graphical XBR onboarding UI
@@ -109,6 +126,9 @@ dev = [
     "pytest>=7.0.0",
     "pytest-runner>=2.11.1",
     "coverage>=5.0.0",
+    # The full test suite exercises the numpy.datetime64 timestamp ORM/config, so
+    # dev needs NumPy even though it is an optional runtime dependency (#238).
+    "numpy>=1.24.1",
 
     # Code quality
     "ruff>=0.1.0",
@@ -223,7 +243,7 @@ exclude = [
 [tool.ruff]
 extend-exclude = [".ai", ".autobahn-crossbar-ai", ".cicd", "docs/_vendor/sphinxcontrib-soliditydomain"]
 line-length = 119
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = [

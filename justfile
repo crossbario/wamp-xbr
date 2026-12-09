@@ -30,7 +30,16 @@ export UV_CACHE_DIR := './.uv-cache'
 VENV_DIR := './.venvs'
 
 # Define supported Python environments
-ENVS := 'cpy314 cpy313 cpy312 cpy311 pypy311'
+#
+# PyPy 3.12 (pypy312) is the goal of the NumPy-optional work (#238) and is
+# VERIFIED to work: with NumPy no longer a hard dependency, xbr installs and
+# imports NumPy-free on PyPy 3.12, and the rest of the XBR dependency stack
+# (web3, eth-account, bitarray, ckzg, ...) source-builds on PyPy. It is kept out
+# of the default `ENVS` only because `install-dev`'s `dev` extra pulls NumPy (for
+# the full datetime64 suite), which has no PyPy wheel; the `_get-spec` mapping
+# below retains `pypy312` for a NumPy-free `just test pypy312`. Part of the
+# fleet-wide Python 3.12 + CPython 3.15 move (fleet#37).
+ENVS := 'cpy315 cpy314 cpy313 cpy312'
 
 # Default recipe: show project header and list all recipes
 default:
@@ -65,11 +74,11 @@ _get-spec short_name:
     #!/usr/bin/env bash
     set -e
     case {{short_name}} in
+        cpy315)  echo "cpython-3.15";;
         cpy314)  echo "cpython-3.14";;
         cpy313)  echo "cpython-3.13";;
         cpy312)  echo "cpython-3.12";;
-        cpy311)  echo "cpython-3.11";;
-        pypy311) echo "pypy-3.11.15";;  # PyPy 7.3.23 = last pp73 ABI; pinned on purpose (PyPy 8.0 = new pp80 ABI)
+        pypy312) echo "pypy-3.12.15";;  # PyPy 8.0.1 = pp80 ABI; pinned on purpose ("3.12.15" alone does not disambiguate 8.0/pp80 vs 8.1/pp81). See ENVS note (#238)
         *)       echo "Unknown environment: {{short_name}}" >&2; exit 1;;
     esac
 
@@ -545,11 +554,11 @@ test-wheel-install wheel_path:
 
     # Map pytag to uv python version
     case "${PYTAG}" in
+        cp315|cpy315) PYTHON_VERSION="3.15" ;;
         cp314|cpy314) PYTHON_VERSION="3.14" ;;
         cp313|cpy313) PYTHON_VERSION="3.13" ;;
         cp312|cpy312) PYTHON_VERSION="3.12" ;;
-        cp311|cpy311) PYTHON_VERSION="3.11" ;;
-        pp311|pypy311) PYTHON_VERSION="pypy3.11.15" ;;
+        pp312|pypy312) PYTHON_VERSION="pypy3.12.15" ;;
         *) echo "Unknown Python tag: ${PYTAG}"; exit 1 ;;
     esac
 
@@ -619,11 +628,11 @@ test-sdist-install sdist_path:
     # Use system Python version
     SYS_VENV=$(just --quiet _get-system-venv-name)
     case "${SYS_VENV}" in
+        cpy315) PYTHON_VERSION="3.15" ;;
         cpy314) PYTHON_VERSION="3.14" ;;
         cpy313) PYTHON_VERSION="3.13" ;;
         cpy312) PYTHON_VERSION="3.12" ;;
-        cpy311) PYTHON_VERSION="3.11" ;;
-        pypy311) PYTHON_VERSION="pypy3.11.15" ;;
+        pypy312) PYTHON_VERSION="pypy3.12.15" ;;
         *) echo "Unknown system venv: ${SYS_VENV}"; exit 1 ;;
     esac
 
@@ -747,7 +756,7 @@ dist venv="": (install-build-tools venv) compile-contracts
     ls -lh dist/
 
 # Build wheels for all environments (pure Python - only needs one build)
-build-all: (build "cpy311")
+build-all: (build "cpy312")
     echo "==> Pure Python package: single universal wheel built."
 
 # Verify wheels using twine check (pure Python package - auditwheel not applicable)
@@ -1121,7 +1130,7 @@ publish-pypi venv="" tag="": (install-tools venv)
     TAG="{{ tag }}"
     if [ -z "${TAG}" ]; then
         echo "Error: Please specify a tag to publish"
-        echo "Usage: just publish-pypi cpy311 v25.12.1"
+        echo "Usage: just publish-pypi cpy312 v26.12.1"
         exit 1
     fi
 

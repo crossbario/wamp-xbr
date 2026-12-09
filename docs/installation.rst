@@ -6,8 +6,11 @@ This guide covers installing **wamp-xbr** in your Python environment.
 Requirements
 ------------
 
-* Python 3.9 or later
-* CPython or PyPy
+* Python 3.12 or later
+* CPython (3.12 – 3.15). NumPy is optional as of 26.12.1 (``pip install
+  xbr[numpy]`` for the ``numpy.datetime64`` timestamp features in the
+  config/CLI/GUI tooling); the core xbr API works NumPy-free, the groundwork for
+  PyPy 3.12 support
 
 Installing from PyPI
 --------------------

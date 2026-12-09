@@ -24,6 +24,11 @@
 #
 ###############################################################################
 
+# Defer annotation evaluation so def-level ``Optional[np.datetime64]`` parameter
+# annotations do not evaluate ``np.datetime64`` at import time: that lets this
+# module import when NumPy is absent (``np`` is then a raising proxy). See #238.
+from __future__ import annotations
+
 import binascii
 import configparser
 import io
@@ -36,11 +41,14 @@ from typing import Dict, List, Optional
 
 import click
 import nacl
-import numpy as np
 import web3
 from autobahn.websocket.util import parse_url
 from eth_utils.conversions import hexstr_if_str, to_hex
 
+# NumPy is optional (only used for numpy.datetime64 verification-action
+# timestamps below); ``np`` raises NumpyRequiredForThisFeature if used without
+# NumPy installed. See xbr._numpy and crossbario/wamp-xbr#238.
+from xbr._numpy import np
 from xbr._wallet import pkm_from_argon2_secret
 
 _HAS_COLOR_TERM = False

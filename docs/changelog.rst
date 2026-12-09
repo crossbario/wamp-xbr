@@ -8,6 +8,18 @@ This document contains a reverse-chronological list of changes to wamp-xbr.
     For detailed release information including artifacts,
     see :doc:`releases`.
 
+26.12.1
+-------
+
+**Other**
+
+* **NumPy is now an optional dependency.** It is used only for ``numpy.datetime64`` timestamp handling in the xbr config, CLI and GUI tooling (``xbr._config`` / ``xbr._cli`` / ``xbr._gui``); the core xbr API — the node security module (``xbr._secmod``), the FlatBuffers schema reflection (``xbr._schema``) and the EIP712 certificate machinery (``xbr._eip712_*``) — is NumPy-free. Install NumPy support with ``pip install xbr[numpy]``; without it, ``np`` is a proxy that raises a clear ``NumpyRequiredForThisFeature`` when a ``datetime64`` feature is actually used. This lets ``import xbr`` and the core API work on **PyPy 3.12**, for which no released NumPy ships a wheel (`numpy/numpy#33613 <https://github.com/numpy/numpy/issues/33613>`_) — in particular it unblocks a Crossbar.io node loading its node key (``xbr._secmod.SecurityModuleMemory``) NumPy-free, the prerequisite for the crossbar community router on PyPy (`crossbar#2429 <https://github.com/crossbario/crossbar/issues/2429>`_) (`#238 <https://github.com/crossbario/wamp-xbr/issues/238>`_)
+* Runtime support moves to **Python 3.12+**: drop CPython 3.11, add **CPython 3.15**. ``requires-python`` is now ``>=3.12`` and the trove classifiers, ruff ``target-version``, the ``justfile`` environments (``ENVS``) and the CI test matrix build and test ``cpy312``/``cpy313``/``cpy314``/``cpy315``. The last xbr release supporting CPython 3.11 is the 26.11.x line. Part of the stack-wide Python 3.12 + CPython 3.15 propagation (`fleet#37 <https://github.com/crossbario/autobahn-crossbar-fleet/issues/37>`_; mirrors autobahn-python #1963, zlmdb #221 and cfxdb #161) (`#238 <https://github.com/crossbario/wamp-xbr/issues/238>`_)
+
+**Dependencies**
+
+* Moved ``numpy`` out of the hard dependencies into an optional ``numpy`` extra (floor ``numpy>=1.24.1``; kept in ``dev`` so the full suite still runs). Bumped ``zlmdb>=26.12.1`` (NumPy-optional, crossbario/zlmdb#224), so importing ``xbr._schema`` (hence ``import xbr``) no longer forces NumPy (`#238 <https://github.com/crossbario/wamp-xbr/issues/238>`_)
+
 26.11.1 (2026-11-30)
 --------------------
 

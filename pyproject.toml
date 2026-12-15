@@ -38,7 +38,11 @@ dependencies = [
     # >=26.12.1: zlmdb made NumPy optional (crossbario/zlmdb#224), so importing
     # zlmdb (hence xbr._schema) no longer forces NumPy -- required for xbr to
     # import NumPy-free on PyPy 3.12 (#238).
-    "zlmdb>=26.12.1",
+    # dev-accepting intra-fleet floor: a coordinated-train sibling is developed as a dev build
+    # (e.g. 26.12.1.dev1), which does NOT satisfy a plain ">=26.12.1" floor (PEP440: dev < final),
+    # so cross-repo source installs break during the train. ">=26.12.1.dev0" is satisfied by the
+    # dev builds AND the final release AND later patches (crossbario/crossbar#2433).
+    "zlmdb>=26.12.1.dev0",
     # bitarray is required by eth-account, but on pypy
     # see discussion/links on https://github.com/crossbario/autobahn-python/pull/1617
     # bitarray 3.12.0 fails to import on PyPy (Py_ISSPACE), fixed in 3.12.1,

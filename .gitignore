@@ -1,6 +1,13 @@
 node_modules
 __pycache__
-build
+# Build artifacts are ignored, EXCEPT the compiled contract ABIs under build/contracts/*.json,
+# which are committed so xbr is pip-installable from a git checkout without a Solidity toolchain
+# (the wheel force-includes build/contracts -> xbr/abi; src/xbr/abi symlinks there).
+# Regenerate with `just compile-contracts`.
+/build/*
+!/build/contracts/
+/build/contracts/*
+!/build/contracts/*.json
 .pytest_cache
 .venv
 docs/_build/

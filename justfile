@@ -325,6 +325,34 @@ install-dev-local venv="": (create venv)
     echo "==> Installing xbr in editable mode with [dev] extras..."
     ${VENV_PYTHON} -m pip install -e .[dev] --upgrade --upgrade-strategy only-if-needed
 
+# Install xbr (editable) with its upstream WAMP siblings taken from their GitHub master heads
+# instead of PyPI (dev CI "mode ii", crossbario/crossbar#2433 pattern). During a coordinated
+# release train a sibling floor can reference an in-flight version not yet on PyPI (e.g.
+# zlmdb>=26.12.1), which a from-PyPI install cannot resolve; CI installs the sibling master heads
+# from git instead. Override the ref with WAMP_SIBLING_REF (default: master).
+# Usage: `just install-dev-master cpy312`.
+install-dev-master venv="": (create venv)
+    #!/usr/bin/env bash
+    set -e
+    VENV_NAME="{{ venv }}"
+    if [ -z "${VENV_NAME}" ]; then
+        VENV_NAME=$(just --quiet _get-system-venv-name)
+    fi
+    VENV_PYTHON=$(just --quiet _get-venv-python "${VENV_NAME}")
+
+    REF="${WAMP_SIBLING_REF:-master}"
+    GH="git+https://github.com/crossbario"
+    echo "==> Installing upstream WAMP siblings from GitHub heads (ref=${REF}) ..."
+    ${VENV_PYTHON} -m pip install "txaio @ ${GH}/txaio@${REF}"
+    ${VENV_PYTHON} -m pip install "autobahn @ ${GH}/autobahn-python@${REF}"
+    ${VENV_PYTHON} -m pip install "zlmdb @ ${GH}/zlmdb@${REF}"
+
+    echo "==> Installing xbr (editable) with [dev] extras, keeping the master siblings ..."
+    # The master siblings carry a dev version (e.g. 26.12.1.dev1); the intra-fleet floors are
+    # declared dev-accepting (>=X.dev0), so the installed dev builds satisfy them and
+    # --upgrade-strategy only-if-needed keeps them (pip does not go looking on PyPI).
+    ${VENV_PYTHON} -m pip install -e .[dev] --upgrade --upgrade-strategy only-if-needed
+
 # Install development tools (ruff, sphinx, etc.) - ty installed separately via uv tool
 install-tools venv="":
     #!/usr/bin/env bash
@@ -411,7 +439,7 @@ check-typing venv="":
     VENV_PYTHON=$(just --quiet _get-venv-python {{ venv }})
     echo "==> Running type checking with ty..."
     echo "    Using Python: ${VENV_PYTHON}"
-    # TEMPORARY (WAMP fleet rollout wave1-2026-09): newer ty reports redundant-condition, unused-awaitable.
+    # TEMPORARY (WAMP fleet rollout wave1-2026-09): newer ty reports redundant-condition, unused-coroutine (formerly unused-awaitable).
     # These are REAL bugs (e.g. `assert (x for x in y)` is always true, so the check never
     # runs) - tracked in #188, to be fixed before 26.9.1; then drop these ignores.
     #
@@ -443,7 +471,7 @@ check-typing venv="":
         --ignore unknown-argument \
         --ignore missing-argument \
         --ignore redundant-condition \
-        --ignore unused-awaitable \
+        --ignore unused-coroutine \
         --ignore not-subscriptable \
         --ignore not-iterable \
         --ignore no-matching-overload \
@@ -571,9 +599,15 @@ test-wheel-install wheel_path:
     echo "Creating ephemeral venv..."
     uv venv --python "${PYTHON_VERSION}" "${EPHEMERAL_PATH}"
 
-    # Install the wheel
-    echo "Installing wheel..."
-    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${WHEEL_PATH}"
+    # Install the wheel. During a coordinated release train the in-flight intra-fleet dep
+    # (zlmdb >=26.12.1.dev0) is not yet on PyPI, so install zlmdb from its GitHub master head
+    # alongside the wheel (mode "ii"; the dev-accepting floor lets the dev build satisfy it).
+    # autobahn/txaio floors reference already-published versions, so they resolve from PyPI.
+    # Override the ref via WAMP_SIBLING_REF (default: master).
+    REF="${WAMP_SIBLING_REF:-master}"
+    echo "Installing wheel (+ zlmdb from GitHub ${REF})..."
+    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${WHEEL_PATH}" \
+        "zlmdb @ git+https://github.com/crossbario/zlmdb@${REF}"
 
     # Run smoke tests
     echo ""
@@ -645,9 +679,15 @@ test-sdist-install sdist_path:
     echo "Creating ephemeral venv..."
     uv venv --python "${PYTHON_VERSION}" "${EPHEMERAL_PATH}"
 
-    # Install the sdist
-    echo "Installing source distribution..."
-    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${SDIST_PATH}"
+    # Install the sdist. During a coordinated release train the in-flight intra-fleet dep
+    # (zlmdb >=26.12.1.dev0) is not yet on PyPI, so install zlmdb from its GitHub master head
+    # alongside the sdist (mode "ii"; the dev-accepting floor lets the dev build satisfy it).
+    # autobahn/txaio floors reference already-published versions, so they resolve from PyPI.
+    # Override the ref via WAMP_SIBLING_REF (default: master).
+    REF="${WAMP_SIBLING_REF:-master}"
+    echo "Installing source distribution (+ zlmdb from GitHub ${REF})..."
+    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${SDIST_PATH}" \
+        "zlmdb @ git+https://github.com/crossbario/zlmdb@${REF}"
 
     # Run smoke tests
     echo ""

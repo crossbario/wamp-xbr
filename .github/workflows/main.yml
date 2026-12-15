@@ -74,7 +74,7 @@ jobs:
       - name: Create venv and install dev dependencies
         run: |
           just create cpy312
-          just install-dev cpy312
+          just install-dev-master cpy312
 
       - name: Run code quality checks
         run: just check cpy312
@@ -124,7 +124,7 @@ jobs:
       - name: Create venv and install dependencies
         run: |
           just create ${{ matrix.env }}
-          just install-dev ${{ matrix.env }}
+          just install-dev-master ${{ matrix.env }}
 
       - name: Run tests
         run: just test ${{ matrix.env }}
@@ -166,7 +166,7 @@ jobs:
       - name: Create venv and install dependencies
         run: |
           just create cpy312
-          just install-dev cpy312
+          just install-dev-master cpy312
           just install-docs cpy312
 
       - name: Build documentation

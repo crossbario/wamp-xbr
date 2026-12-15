@@ -679,9 +679,15 @@ test-sdist-install sdist_path:
     echo "Creating ephemeral venv..."
     uv venv --python "${PYTHON_VERSION}" "${EPHEMERAL_PATH}"
 
-    # Install the sdist
-    echo "Installing source distribution..."
-    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${SDIST_PATH}"
+    # Install the sdist. During a coordinated release train the in-flight intra-fleet dep
+    # (zlmdb >=26.12.1.dev0) is not yet on PyPI, so install zlmdb from its GitHub master head
+    # alongside the sdist (mode "ii"; the dev-accepting floor lets the dev build satisfy it).
+    # autobahn/txaio floors reference already-published versions, so they resolve from PyPI.
+    # Override the ref via WAMP_SIBLING_REF (default: master).
+    REF="${WAMP_SIBLING_REF:-master}"
+    echo "Installing source distribution (+ zlmdb from GitHub ${REF})..."
+    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${SDIST_PATH}" \
+        "zlmdb @ git+https://github.com/crossbario/zlmdb@${REF}"
 
     # Run smoke tests
     echo ""

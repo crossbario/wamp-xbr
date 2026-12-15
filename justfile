@@ -599,9 +599,15 @@ test-wheel-install wheel_path:
     echo "Creating ephemeral venv..."
     uv venv --python "${PYTHON_VERSION}" "${EPHEMERAL_PATH}"
 
-    # Install the wheel
-    echo "Installing wheel..."
-    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${WHEEL_PATH}"
+    # Install the wheel. During a coordinated release train the in-flight intra-fleet dep
+    # (zlmdb >=26.12.1.dev0) is not yet on PyPI, so install zlmdb from its GitHub master head
+    # alongside the wheel (mode "ii"; the dev-accepting floor lets the dev build satisfy it).
+    # autobahn/txaio floors reference already-published versions, so they resolve from PyPI.
+    # Override the ref via WAMP_SIBLING_REF (default: master).
+    REF="${WAMP_SIBLING_REF:-master}"
+    echo "Installing wheel (+ zlmdb from GitHub ${REF})..."
+    uv pip install --python "${EPHEMERAL_PATH}/bin/python" "${WHEEL_PATH}" \
+        "zlmdb @ git+https://github.com/crossbario/zlmdb@${REF}"
 
     # Run smoke tests
     echo ""
